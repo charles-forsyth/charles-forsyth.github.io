@@ -1234,6 +1234,171 @@
             extend this Roofline dataset across three TPU generations.
           </p>
 
+          <h2 id="ironwood-addendum">
+            Addendum (December 8, 2026): Seventh-Generation Cloud TPU7x
+            (Ironwood) &amp; 4-Chip ICI Scaling
+          </h2>
+          <p>
+            Seventh-generation <strong>Cloud TPU7x (Ironwood)</strong> quota
+            landed on Ursa Major in December 2026 (<code>tpu7spot</code> and
+            <code>tpu7flex</code> for 1-chip / 2-TensorCore / 192 GiB HBM3e
+            slices at $4.12/h Spot and $6.60/h Flex; <code>tpu7x4spot</code>
+            and <code>tpu7x4flex</code> for 4-chip / 8-TensorCore / 768 GiB
+            HBM3e 2&times;2&times;1 ICI slices at $16.46/h Spot and $26.40/h
+            Flex). Running the identical JAX Roofline (W1), 336M Flax NNX
+            Transformer (W2), SciML (W6a/W6b), and ESM-2 650M (W4 via a new
+            <code>pytorch-tpu/2026.12-torchax</code> module) benchmarks extends
+            this study across five accelerator architectures and 4-chip ICI
+            scaling.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Workload / Metric</th>
+                  <th>TPU v6e-1 (32 GiB)</th>
+                  <th>TPU7x 1-Core (Half)</th>
+                  <th>TPU7x 2-Core (1 Chip, 192 GiB)</th>
+                  <th>TPU7x 8-Core (4 Chips, 768 GiB)</th>
+                  <th>4-Chip Eff.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>W1: STREAM Triad</strong></td>
+                  <td>1,152.1 GB/s</td>
+                  <td>2,243.3 GB/s</td>
+                  <td><strong>3,878.8 GB/s</strong> (3.37x v6e)</td>
+                  <td><strong>11,601.8 GB/s (11.6 TB/s)</strong></td>
+                  <td>74.8%</td>
+                </tr>
+                <tr>
+                  <td><strong>W1: 16k GEMM (BF16)</strong></td>
+                  <td>750.3 TF/s</td>
+                  <td>889.1 TF/s</td>
+                  <td><strong>1,776.3 TF/s</strong> (2.37x v6e)</td>
+                  <td><strong>6,995.3 TF/s (7.00 PF/s)</strong></td>
+                  <td><strong>98.5%</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>W1: 16k GEMM (FP8)</strong></td>
+                  <td>1,354.5 TF/s</td>
+                  <td>1,708.4 TF/s</td>
+                  <td><strong>3,413.4 TF/s</strong> (2.52x v6e)</td>
+                  <td><strong>13,330.1 TF/s (13.33 PF/s)</strong></td>
+                  <td><strong>97.6%</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>W1: 16k GEMM (FP32)</strong></td>
+                  <td>104.1 TF/s</td>
+                  <td>144.1 TF/s</td>
+                  <td><strong>287.2 TF/s</strong> (2.76x v6e)</td>
+                  <td><strong>1,151.3 TF/s (1.15 PF/s)</strong></td>
+                  <td><strong>100.2%</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>W2: 336M JAX Transformer</strong></td>
+                  <td>68.75 ktok/s</td>
+                  <td>119.7 ktok/s</td>
+                  <td><strong>240.7 ktok/s</strong> (3.50x v6e)</td>
+                  <td><strong>943.5 ktok/s</strong> (72.0x L4)</td>
+                  <td><strong>98.0%</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>W4: ESM-2 650M (torchax BF16)</strong></td>
+                  <td>324.4 prot/s</td>
+                  <td><strong>350.7 OOD / 515.6 Nat.</strong></td>
+                  <td>~701 to 1,031 prot/s (proj.)</td>
+                  <td>&mdash;</td>
+                  <td>cos 0.999945</td>
+                </tr>
+                <tr>
+                  <td><strong>W6b: Bayesian HMC (128 ch/c)</strong></td>
+                  <td>158.9 Mgrad/s</td>
+                  <td>152.4 Mgrad/s</td>
+                  <td><strong>282.9 Mgrad/s</strong></td>
+                  <td><strong>1,064.3 Mgrad/s (1.06B/s)</strong></td>
+                  <td><strong>94.1%</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>2x2x1 ICI All-Reduce (1 GiB)</strong></td>
+                  <td>&mdash;</td>
+                  <td>&mdash;</td>
+                  <td>294.8 GB/s (3.64 ms)</td>
+                  <td><strong>147.3 GB/s alg / 257.8 GB/s bus</strong></td>
+                  <td>0.141 ms @ 1M</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <figure>
+            <img
+              src="img/2026-12-08/fig_v3_roofline_5chip.png"
+              alt="Five-generation empirical Roofline and dense compute scaling from NVIDIA L4 to 4-chip Ironwood TPU7x (13.33 PFLOP/s FP8)"
+              loading="lazy"
+            />
+            <figcaption>
+              <strong>Addendum Figure 1.</strong> Empirical Roofline and dense
+              16k GEMM scaling across five accelerator generations from NVIDIA
+              L4 (56.6 TFLOP/s BF16) to 4-chip Ironwood TPU7x (7.00 PFLOP/s
+              BF16, 13.33 PFLOP/s native FP8, 11.6 TB/s STREAM HBM3e).
+            </figcaption>
+          </figure>
+
+          <figure>
+            <img
+              src="img/2026-12-08/fig_v3_transformer_and_cost.png"
+              alt="336M JAX Transformer throughput and work-per-dollar cost split across GPUs, v5e, v6e, and Ironwood TPU7x"
+              loading="lazy"
+            />
+            <figcaption>
+              <strong>Addendum Figure 2.</strong> (a) Identical 336M Flax NNX
+              Transformer throughput reaches 943.5 ktok/s on 4-chip Ironwood
+              (72x L4, 13.7x v6e). (b) Economic routing split: TPU v6e Spot
+              remains #1 in work-per-dollar for &le;32 GiB jobs (450.0 vs. 210.3
+              Mtok/$), while Ironwood beats every GPU on work-per-dollar (2.05x
+              Spot L4, 5.12x On-Demand L4) and unlocks 192 to 768 GiB models.
+            </figcaption>
+          </figure>
+
+          <figure>
+            <img
+              src="img/2026-12-08/fig_v3_ironwood_scaling_and_parity.png"
+              alt="4-chip Ironwood 2x2x1 ICI weak-scaling efficiency and 5-silicon ESM-2 OOD cosine parity matrix"
+              loading="lazy"
+            />
+            <figcaption>
+              <strong>Addendum Figure 3.</strong> (a) Four-chip Ironwood
+              2&times;2&times;1 ICI achieves 97.6% to 100.2% dense compute and
+              98.0% Transformer data-parallel scaling efficiency. (b) Deploying
+              <code>torchax</code> (replacing retired <code>torch_xla</code> on
+              TPU7x) preserves four-nines cross-vendor ESM-2 BF16 parity across
+              five architectures (<code>cos = 0.999945</code> vs. L4,
+              <code>0.999960</code> vs. v6e) while reproducing V100 FP16 drift
+              (<code>0.982891</code>).
+            </figcaption>
+          </figure>
+
+          <p>
+            Four operational lessons stand out from Day 1 on Ironwood: (1) every
+            Ironwood chip exposes <strong>two TensorCores</strong>, so
+            unmodified single-device code leaves 50% of billed silicon idle;
+            (2) Google replaced <code>torch_xla</code> with
+            <strong><code>torchax</code></strong> on TPU7x (deployed on Ursa
+            Major as <code>pytorch-tpu/2026.12-torchax</code>); (3) serving
+            hybrid-attention MoE models such as
+            <code>Qwen/Qwen4-35B-A3B</code> (Gated DeltaNet + MoE) requires a
+            <code>vllm-tpu</code> container built past upstream
+            <code>tpu-inference</code> PR #3538 (Nov 30, 2026); and (4) because
+            afternoon Spot preemption windows in <code>us-central1-c</code>
+            averaged 4 to 6 minutes, heavy cold XLA compilations such as
+            <code>vllm-tpu</code> should pre-warm caches on
+            <code>tpu7flex</code> before serving production batches on
+            <code>tpu7spot</code>.
+          </p>
+
           <h2 id="references">References</h2>
           <ol class="sources">
             <li id="ref-1">
